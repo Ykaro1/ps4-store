@@ -1,381 +1,117 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#0b1020">
-<title>PS4 Game Library</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1020"><title>Biblioteca PS4</title>
 <style>
-:root {
-  color-scheme: dark;
-  --bg: #0b1020;
-  --surface: #121a2d;
-  --surface-raised: #18233b;
-  --line: #283552;
-  --text: #eef3ff;
-  --muted: #9aa8c2;
-  --cyan: #66e3ff;
-  --violet: #a795ff;
-  --green: #69e5ae;
-  --amber: #ffca79;
-  --red: #ff8e9b;
-}
-* { box-sizing: border-box; }
-body {
-  margin: 0;
-  min-height: 100vh;
-  background:
-    radial-gradient(900px 420px at 10% -12%, rgba(80, 105, 220, .24), transparent 68%),
-    radial-gradient(700px 360px at 100% 0%, rgba(37, 202, 220, .12), transparent 65%),
-    var(--bg);
-  color: var(--text);
-  font: 16px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
-}
-button, input, select { font: inherit; }
-.hero {
-  padding: 28px 20px 20px;
-  border-bottom: 1px solid rgba(154,168,194,.16);
-  background: linear-gradient(180deg, rgba(18,26,45,.96), rgba(11,16,32,.84));
-}
-.hero-inner, main { width: min(1320px, 100%); margin: 0 auto; }
-.brand-row { display: flex; align-items: center; gap: 14px; }
-.brand-mark {
-  width: 48px; height: 48px; display: grid; place-items: center;
-  border-radius: 15px; color: #07131d; font-size: 24px;
-  background: linear-gradient(135deg, var(--cyan), var(--violet));
-  box-shadow: 0 8px 28px rgba(102,227,255,.18);
-}
-h1 { margin: 0; font-size: clamp(1.35rem, 3vw, 2rem); letter-spacing: -.035em; }
-.tagline { color: var(--muted); margin: 3px 0 0; font-size: .9rem; }
-.controls {
-  display: grid; grid-template-columns: minmax(180px, 1fr) auto;
-  gap: 12px; margin-top: 20px; align-items: center;
-}
-.search-wrap { position: relative; }
-.search-icon { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--muted); }
-#search {
-  width: 100%; min-height: 46px; padding: 11px 42px;
-  border: 1px solid var(--line); border-radius: 13px;
-  background: rgba(7,12,25,.75); color: var(--text); outline: none;
-}
-#search:focus, #sort:focus { border-color: var(--cyan); box-shadow: 0 0 0 3px rgba(102,227,255,.12); }
-#clear-search {
-  position: absolute; right: 9px; top: 50%; transform: translateY(-50%);
-  border: 0; background: transparent; color: var(--muted); cursor: pointer; padding: 6px 8px;
-}
-#sort {
-  min-height: 46px; padding: 0 12px; border: 1px solid var(--line);
-  border-radius: 12px; color: var(--text); background: rgba(7,12,25,.75);
-}
-.stats-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 13px; }
-.stat {
-  padding: 5px 10px; border: 1px solid rgba(154,168,194,.18);
-  border-radius: 999px; background: rgba(18,26,45,.75); color: var(--muted); font-size: .78rem;
-}
-.stat strong { color: var(--text); }
-main { padding: 18px 20px 42px; }
-.toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 15px; }
-.tabs { display: flex; flex-wrap: wrap; gap: 8px; }
-.tab {
-  border: 1px solid var(--line); border-radius: 999px; padding: 8px 15px;
-  color: var(--muted); background: rgba(18,26,45,.8); cursor: pointer; font-weight: 650; font-size: .86rem;
-}
-.tab:hover { color: var(--text); border-color: rgba(102,227,255,.6); }
-.tab.active { color: #07131d; border-color: transparent; background: linear-gradient(110deg,var(--cyan),var(--violet)); }
-#result-count { color: var(--muted); font-size: .82rem; white-space: nowrap; }
-#games { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 14px; }
-.game {
-  min-width: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 16px;
-  background: linear-gradient(155deg, rgba(24,35,59,.96), rgba(16,23,40,.98));
-  box-shadow: 0 8px 24px rgba(0,0,0,.12);
-  transition: border-color .18s, transform .18s, box-shadow .18s;
-}
-.game:hover, .game.expanded { border-color: rgba(102,227,255,.62); box-shadow: 0 12px 30px rgba(0,0,0,.24); }
-.game:hover { transform: translateY(-2px); }
-.game-top {
-  width: 100%; display: flex; gap: 13px; padding: 12px; text-align: left;
-  color: inherit; border: 0; background: transparent; cursor: pointer;
-}
-.cover {
-  width: 82px; height: 112px; flex: 0 0 82px; overflow: hidden;
-  border-radius: 10px; background: #0c1323; display: grid; place-items: center;
-  color: var(--cyan); font-size: 1.8rem; box-shadow: 0 5px 14px rgba(0,0,0,.25);
-}
-.cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.game-summary { min-width: 0; flex: 1; display: flex; flex-direction: column; align-items: flex-start; }
-.game-title { font-weight: 750; line-height: 1.25; font-size: .98rem; overflow-wrap: anywhere; }
-.badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-.badge {
-  display: inline-flex; align-items: center; gap: 5px; padding: 4px 8px; border-radius: 999px;
-  font-size: .7rem; font-weight: 750; line-height: 1.2;
-}
-.badge-base { background: rgba(105,229,174,.13); color: var(--green); border: 1px solid rgba(105,229,174,.28); }
-.badge-update { background: rgba(255,202,121,.13); color: var(--amber); border: 1px solid rgba(255,202,121,.28); }
-.badge-muted { background: rgba(154,168,194,.1); color: var(--muted); border: 1px solid rgba(154,168,194,.16); }
-.game-meta { margin-top: auto; padding-top: 8px; color: var(--muted); font-size: .75rem; }
-.expand-cue { margin-top: 8px; color: var(--cyan); font-size: .76rem; font-weight: 700; }
-.details { display: none; border-top: 1px solid rgba(154,168,194,.14); padding: 13px; }
-.game.expanded .details { display: block; }
-.detail-note { margin: 0 0 11px; color: var(--muted); font-size: .76rem; }
-.link-group + .link-group { margin-top: 13px; }
-.link-group-title {
-  display: flex; align-items: center; gap: 7px; margin-bottom: 7px;
-  color: var(--text); font-weight: 750; font-size: .8rem;
-}
-.link-group-title .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); }
-.link-group.updates .dot { background: var(--amber); }
-.links { display: flex; flex-wrap: wrap; gap: 7px; }
-.link-btn {
-  display: inline-flex; justify-content: center; align-items: center; gap: 6px;
-  min-height: 34px; padding: 7px 10px; border-radius: 9px; text-decoration: none;
-  font-weight: 750; font-size: .75rem; border: 1px solid transparent; cursor: pointer;
-  transition: filter .15s, transform .15s;
-}
-.link-btn:hover { filter: brightness(1.12); transform: translateY(-1px); }
-.link-base { color: #071a12; background: var(--green); }
-.link-update { color: #241707; background: var(--amber); }
-.link-mirror { color: var(--text); background: #222d47; border-color: #354363; }
-.link-torbox { color: #091521; background: var(--cyan); }
-.security-note {
-  margin-top: 18px; padding: 11px 13px; border: 1px solid rgba(154,168,194,.16);
-  border-radius: 12px; color: var(--muted); background: rgba(18,26,45,.65); font-size: .76rem;
-}
-#loading, .empty { grid-column: 1 / -1; text-align: center; padding: 48px 18px; color: var(--muted); }
-#toast {
-  position: fixed; z-index: 50; left: 50%; bottom: 20px; transform: translateX(-50%);
-  display: none; width: max-content; max-width: calc(100% - 28px); padding: 12px 16px;
-  border: 1px solid rgba(102,227,255,.55); border-radius: 12px;
-  background: #151e33; color: var(--text); box-shadow: 0 12px 32px rgba(0,0,0,.42); font-size: .88rem;
-}
-.hidden { display: none !important; }
-@media (max-width: 650px) {
-  .hero { padding: 20px 14px 14px; }
-  .controls { grid-template-columns: 1fr; }
-  #sort { width: 100%; }
-  main { padding: 14px 12px 32px; }
-  #games { grid-template-columns: 1fr; gap: 10px; }
-  .toolbar { align-items: flex-start; flex-direction: column; }
-  .game-top { padding: 10px; }
-  .cover { width: 72px; height: 98px; flex-basis: 72px; }
-}
+:root{color-scheme:dark;--bg:#0b1020;--panel:#131d32;--panel2:#192641;--line:#2b3a59;--text:#edf3ff;--muted:#9baac5;--cyan:#68e5ff;--violet:#a996ff;--green:#73e4ae;--amber:#ffd080}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(850px 460px at 8% -10%,#293968 0,transparent 65%),radial-gradient(800px 400px at 100% 0,#17424e 0,transparent 60%),var(--bg);color:var(--text);font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}button,input,select{font:inherit}button{color:inherit}
+header{position:sticky;top:0;z-index:20;padding:16px 20px 13px;background:rgba(12,18,34,.93);backdrop-filter:blur(12px);border-bottom:1px solid rgba(155,170,197,.16)}.head{max-width:1320px;margin:auto}.brand{display:flex;align-items:center;gap:12px}.logo{width:42px;height:42px;display:grid;place-items:center;border-radius:14px;color:#07141e;font-weight:900;font-size:23px;background:linear-gradient(135deg,var(--cyan),var(--violet))}h1{font-size:clamp(1.2rem,2.7vw,1.7rem);margin:0;letter-spacing:-.04em}.subtitle{font-size:.8rem;color:var(--muted);margin-top:2px}.searchrow{display:flex;gap:9px;margin-top:13px}.searchbox{position:relative;flex:1}.searchbox span{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--muted)}#search{width:100%;height:44px;padding:0 40px;border-radius:12px;border:1px solid var(--line);background:#091122;color:var(--text);outline:none}#search:focus{border-color:var(--cyan);box-shadow:0 0 0 3px #68e5ff20}#clear{position:absolute;right:8px;top:4px;width:36px;height:36px;border:0;background:none;color:var(--muted);cursor:pointer;font-size:1.2rem}.sort{height:44px;padding:0 12px;border:1px solid var(--line);border-radius:12px;background:#091122;color:var(--text)}.header-stats{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}.pill{padding:4px 9px;border:1px solid #9baac522;border-radius:99px;background:#131d32aa;color:var(--muted);font-size:.72rem}.pill strong{color:var(--text)}
+main{width:min(1320px,100%);margin:auto;padding:20px}.page-title{display:flex;align-items:center;gap:12px;margin:2px 0 16px}.page-title h2{margin:0;font-size:1.3rem;letter-spacing:-.03em}.back,.secondary{padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:#131d32;color:var(--text);cursor:pointer;font-weight:650}.back:hover,.secondary:hover{border-color:var(--cyan)}
+.hero-panel{position:relative;overflow:hidden;padding:24px;border:1px solid #687ee055;border-radius:20px;background:linear-gradient(115deg,#18294a,#202343 58%,#152e40);margin-bottom:24px}.hero-panel:after{content:"";position:absolute;width:220px;height:220px;border-radius:50%;right:-50px;top:-85px;background:#68e5ff20;filter:blur(3px)}.hero-panel h2{position:relative;z-index:1;margin:0;font-size:clamp(1.45rem,3vw,2.1rem)}.hero-panel p{position:relative;z-index:1;color:#c5d0e5;margin:6px 0 0;max-width:650px;font-size:.9rem}.section-head{display:flex;align-items:end;justify-content:space-between;gap:12px;margin:21px 0 11px}.section-head h2{font-size:1.08rem;margin:0}.section-head p{margin:0;color:var(--muted);font-size:.75rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:13px}.tile{min-width:0;border:1px solid var(--line);border-radius:15px;overflow:hidden;background:linear-gradient(155deg,var(--panel2),var(--panel));transition:transform .18s,border-color .18s,box-shadow .18s}.tile:hover{transform:translateY(-3px);border-color:#68e5ff99;box-shadow:0 12px 30px #0005}.tile-button{display:block;width:100%;text-align:left;padding:0;border:0;background:none;cursor:pointer;color:inherit}.poster{height:210px;background:#0a1222;display:grid;place-items:center;color:var(--cyan);font-size:2rem;overflow:hidden}.poster img{width:100%;height:100%;object-fit:cover;display:block}.tile-copy{padding:11px 12px 13px}.tile-title{font-size:.91rem;line-height:1.25;font-weight:760;display:block}.tile-meta{color:var(--muted);font-size:.72rem;margin-top:6px}.version-chip{display:inline-block;margin-top:7px;padding:3px 7px;border-radius:99px;background:#ffd0801a;border:1px solid #ffd08044;color:var(--amber);font-size:.68rem;font-weight:750}.genre-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.genre{position:relative;min-height:93px;text-align:left;padding:14px;border:1px solid var(--line);border-radius:14px;cursor:pointer;background:linear-gradient(135deg,#182642,#121a2d);transition:.18s}.genre:hover{transform:translateY(-2px);border-color:var(--cyan)}.genre b{display:block;font-size:.9rem}.genre span{display:block;color:var(--muted);font-size:.72rem;margin-top:5px}.genre i{position:absolute;right:12px;top:10px;font-style:normal;color:var(--cyan);font-size:1.2rem}
+.toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}.filters{display:flex;flex-wrap:wrap;gap:7px}.filter{padding:7px 12px;border:1px solid var(--line);border-radius:99px;background:#131d32;color:var(--muted);font-size:.78rem;cursor:pointer}.filter.active{background:linear-gradient(100deg,var(--cyan),var(--violet));border-color:transparent;color:#07141e;font-weight:800}.count{color:var(--muted);font-size:.76rem;white-space:nowrap}.compact-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(275px,1fr));gap:11px}.game-row{display:flex;align-items:center;gap:11px;padding:10px;border:1px solid var(--line);border-radius:13px;background:linear-gradient(140deg,var(--panel2),var(--panel));cursor:pointer;text-align:left;color:inherit;width:100%;transition:.15s}.game-row:hover{border-color:var(--cyan);transform:translateY(-1px)}.thumb{height:76px;width:58px;flex:0 0 58px;border-radius:7px;overflow:hidden;background:#080e1b;display:grid;place-items:center;color:var(--cyan)}.thumb img{height:100%;width:100%;object-fit:cover}.row-copy{min-width:0;flex:1}.row-name{display:block;font-weight:730;font-size:.84rem;line-height:1.2}.row-meta{display:block;margin-top:5px;color:var(--muted);font-size:.7rem}.row-arrow{color:var(--cyan);font-size:1.1rem}
+.detail-hero{display:grid;grid-template-columns:minmax(160px,250px) 1fr;gap:22px;padding:18px;border:1px solid var(--line);border-radius:19px;background:linear-gradient(140deg,#192744,#121a2d);box-shadow:0 12px 34px #0003}.detail-cover{aspect-ratio:3/4;border-radius:12px;overflow:hidden;background:#080e1b;display:grid;place-items:center;color:var(--cyan);font-size:2.5rem}.detail-cover img{width:100%;height:100%;object-fit:cover}.detail-info{align-self:center;min-width:0}.detail-info h2{font-size:clamp(1.35rem,3vw,2rem);line-height:1.14;margin:8px 0}.detail-info p{color:var(--muted);margin:8px 0;font-size:.88rem}.detail-badges{display:flex;gap:7px;flex-wrap:wrap}.detail-badge{border:1px solid var(--line);background:#0d1527;color:var(--muted);padding:5px 9px;border-radius:99px;font-size:.72rem}.detail-badge.version{color:var(--amber);border-color:#ffd08055;background:#ffd08012}.detail-section{margin-top:17px;padding:16px;border:1px solid var(--line);border-radius:15px;background:#111a2b}.detail-section h3{margin:0 0 5px;font-size:.98rem}.note{font-size:.77rem;color:var(--muted);margin:0 0 12px}.download-list{display:grid;gap:9px}.download-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px;border:1px solid #2b3a59;border-radius:11px;background:#0d1526}.download-label{font-size:.8rem;font-weight:700}.download-actions{display:flex;gap:7px;flex-wrap:wrap}.action{padding:7px 10px;border:0;border-radius:8px;font-size:.73rem;font-weight:800;text-decoration:none;cursor:pointer}.action.open{background:var(--green);color:#071910}.action.torbox{background:var(--cyan);color:#06151d}.action:disabled{opacity:.55;cursor:wait}.empty{grid-column:1/-1;text-align:center;padding:45px 16px;color:var(--muted);border:1px dashed var(--line);border-radius:14px}
+#toast{position:fixed;z-index:50;left:50%;bottom:18px;transform:translateX(-50%);display:none;max-width:calc(100% - 24px);padding:11px 15px;border:1px solid #68e5ff77;border-radius:11px;background:#18233b;color:var(--text);box-shadow:0 10px 28px #0007;font-size:.84rem}.hidden{display:none!important}.small-note{color:var(--muted);font-size:.72rem;margin:12px 0 0}
+@media(max-width:650px){header{padding:13px 12px}.searchrow{gap:7px}.sort{max-width:130px;padding:0 8px}main{padding:15px 12px 32px}.poster{height:175px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.tile-copy{padding:9px}.tile-title{font-size:.8rem}.genre-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.detail-hero{grid-template-columns:104px 1fr;gap:13px;padding:12px}.detail-info p{font-size:.78rem}.download-item{align-items:flex-start;flex-direction:column}.toolbar{align-items:flex-start;flex-direction:column}}
 </style>
 </head>
 <body>
-<header class="hero">
-  <div class="hero-inner">
-    <div class="brand-row">
-      <div class="brand-mark" aria-hidden="true">⌘</div>
-      <div>
-        <h1>Biblioteca PS4</h1>
-        <p class="tagline">Encontre um jogo, abra o card e escolha a categoria do link.</p>
-      </div>
-    </div>
-    <div class="controls">
-      <div class="search-wrap">
-        <span class="search-icon" aria-hidden="true">⌕</span>
-        <input id="search" type="search" placeholder="Buscar por título..." autocomplete="off">
-        <button id="clear-search" type="button" aria-label="Limpar busca">×</button>
-      </div>
-      <select id="sort" aria-label="Ordenar jogos">
-        <option value="az">Título: A–Z</option>
-        <option value="za">Título: Z–A</option>
-        <option value="updated">Com versão primeiro</option>
-      </select>
-    </div>
-    <div class="stats-row">
-      <span class="stat"><strong id="total-games">—</strong> títulos</span>
-      <span class="stat"><strong id="total-versions">—</strong> com versão indicada</span>
-      <span class="stat">Capas no catálogo</span>
-    </div>
+<header>
+  <div class="head">
+    <div class="brand"><div class="logo">PS</div><div><h1>Biblioteca PS4</h1><div class="subtitle">Explore por destaque, gênero ou título</div></div></div>
+    <div class="searchrow"><div class="searchbox"><span>⌕</span><input id="search" type="search" placeholder="Buscar um jogo…" autocomplete="off"><button id="clear" aria-label="Limpar busca">×</button></div><select id="sort" class="sort" aria-label="Ordenação"><option value="az">A–Z</option><option value="za">Z–A</option><option value="version">Versão primeiro</option></select></div>
+    <div class="header-stats"><span class="pill"><strong id="total-games">—</strong> jogos</span><span class="pill"><strong id="total-versions">—</strong> com versão indicada</span><span class="pill">capas incluídas</span></div>
   </div>
 </header>
 <main>
-  <div class="toolbar">
-    <div class="tabs" role="tablist" aria-label="Filtro do catálogo">
-      <button class="tab active" id="tab-games" role="tab" aria-selected="true">Todos</button>
-      <button class="tab" id="tab-updates" role="tab" aria-selected="false">Com versão</button>
-      <button class="tab" id="tab-no-updates" role="tab" aria-selected="false">Sem versão</button>
-    </div>
-    <span id="result-count" aria-live="polite">Carregando…</span>
-  </div>
-  <section id="games" aria-label="Catálogo de jogos"></section>
-  <p class="security-note">Toque em um card para abrir os links. “Versão indicada” vem dos metadados do catálogo; os links adicionais podem ser espelhos ou partes, e não são identificados individualmente como updates.</p>
+  <section id="home-view">
+    <div class="hero-panel"><h2>Seu próximo jogo começa aqui</h2><p>Veja os destaques, navegue por categorias sugeridas ou pesquise diretamente no catálogo.</p></div>
+    <div class="section-head"><h2>Top 10 destaques</h2><p>Seleção editorial; não é ranking por nota.</p></div>
+    <div id="featured" class="grid"></div>
+    <div class="section-head"><h2>Explorar por categoria</h2><p>Gêneros sugeridos pelo título do jogo.</p></div>
+    <div id="genres" class="genre-grid"></div>
+    <div class="section-head"><h2>Catálogo completo</h2><p>Abra um item para ver os detalhes e links.</p></div>
+    <div class="toolbar"><div class="filters"><button class="filter active" data-filter="all">Todos</button><button class="filter" data-filter="version">Com versão</button><button class="filter" data-filter="no-version">Sem versão</button></div><span class="count" id="home-count"></span></div>
+    <div id="all-list" class="compact-grid"></div>
+  </section>
+  <section id="category-view" class="hidden">
+    <div class="page-title"><button class="back" data-nav="home">← Início</button><div><h2 id="category-title">Categoria</h2><p class="subtitle" id="category-subtitle"></p></div></div>
+    <div id="category-list" class="compact-grid"></div>
+  </section>
+  <section id="detail-view" class="hidden">
+    <div class="page-title"><button class="back" id="detail-back">← Voltar</button><span class="subtitle">Detalhes do jogo</span></div>
+    <div id="detail-content"></div>
+  </section>
+  <div class="small-note">As categorias são sugestões automáticas. Quando o catálogo informa uma versão, ela aparece como metadado; ele não associa cada URL a um update específico.</div>
 </main>
 <div id="toast" role="status" aria-live="polite"></div>
 <script>
 const PROXY_URL = 'https://7795d6c63ec79a.app.lhr.life';
-let allGames = [];
-let currentFilter = 'all';
-const gamesEl = document.getElementById('games');
-
-function toast(message, duration = 4000) {
-  const el = document.getElementById('toast');
-  el.textContent = message;
-  el.style.display = 'block';
-  clearTimeout(el._timer);
-  el._timer = setTimeout(() => { el.style.display = 'none'; }, duration);
+let games = [];
+let activeFilter = 'all';
+let currentView = 'home';
+let currentCategory = '';
+let previousView = 'home';
+const CATEGORY_RULES = [
+  ['Ação e aventura', ['god of war','last of us','uncharted','red dead','ghost of tsushima','horizon','assassin','tomb raider','batman arkham','spider-man','spiderman','yakuza','judgment','mafia','watch dogs','days gone','infamous','nioh','sekiro','devil may cry','darksiders','control','metal gear']],
+  ['RPG', ['persona','final fantasy','dragon quest','witcher','elden ring','dark souls','bloodborne','nier','kingdom hearts','tales of','atelier','skyrim','fallout','disgaea','ys ','trails','star ocean','monster hunter','dragon age','mass effect','divinity','octopath','granblue']],
+  ['Tiro', ['call of duty','battlefield','doom','wolfenstein','far cry','borderlands','destiny','titanfall','sniper elite','metro ','rainbow six','overwatch','bioshock','crysis','payday','battlefront','quake','shadow warrior','killzone']],
+  ['Corrida', ['gran turismo','need for speed','dirt','f1 ','formula 1','wrc','assetto corsa','driveclub','burnout','the crew','project cars','ride ','motogp','mx vs atv','nfs','trackmania','wreckfest','hot wheels']],
+  ['Luta', ['mortal kombat','tekken','street fighter','guilty gear','blazblue','dragon ball fighterz','soulcalibur','king of fighters','virtua fighter','dead or alive','injustice','skullgirls','samurai shodown','under night']],
+  ['Esportes', ['fifa','ea sports fc','efootball','pes ','nba 2k','madden','wwe 2k','nhl ','ufc','mlb the show','pro evolution','football manager','rocket league','tony hawk','steep','olympic']],
+  ['Terror', ['resident evil','silent hill','outlast','dead space','evil within','amnesia','little nightmares','until dawn','dark pictures','alan wake','tormented souls','visage','soma','remothered','layers of fear','the quarry','blair witch','daymare']],
+  ['Plataforma', ['crash bandicoot','ratchet','spyro','sonic','rayman','littlebigplanet','sackboy','inside','limbo','hollow knight','celeste','shovel knight','mega man','ori','yooka','wonder boy','platformer']],
+  ['Estratégia e simulação', ['civilization','cities: skylines','simulator','simulador','sims ','tropico','two point','football manager','xcom','frostpunk','stellaris','surviving','tycoon','strategy','strategia']]
+];
+const FEATURED_NAMES = [
+  'God of War 2018','The Last of Us Remastered','Red Dead Redemption 2','Ghost of Tsushima Directors Cut',
+  'Bloodborne Complete Edition','Persona 5 Royal','Uncharted 4 A Thiefs End','Horizon Zero Dawn Complete Edition',
+  'The Witcher 3 Wild Hunt Complete Edition','God of War Ragnarok'
+];
+const $ = id => document.getElementById(id);
+function esc(s){return String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;')}
+function validUrl(s){try{let u=new URL(s);return u.protocol==='https:'||u.protocol==='http:'}catch{return false}}
+function hasVersion(g){return Boolean(g.ver&&g.ver.trim())}
+function genreOf(g){let n=g.name.toLocaleLowerCase('en');for(const [genre,words] of CATEGORY_RULES){if(words.some(w=>n.includes(w)))return genre}return 'Outros'}
+function toast(msg,ms=3800){let e=$('toast');e.textContent=msg;e.style.display='block';clearTimeout(e._timer);e._timer=setTimeout(()=>e.style.display='none',ms)}
+function setView(view){currentView=view;['home-view','category-view','detail-view'].forEach(id=>$(id).classList.toggle('hidden',id!==view+'-view'))}
+function coverMarkup(g,cls='poster'){const url=g.cover&&(validUrl(g.cover)||g.cover.startsWith('covers/'))?g.cover:'';return `<span class="${cls}">${url?`<img loading="lazy" src="${esc(url)}" alt="" onerror="this.remove();this.parentElement.textContent='🎮'">`:'🎮'}</span>`}
+function shortMeta(g){return [g.year,g.size].filter(Boolean).map(esc).join(' · ')}
+function versionBadge(g){return hasVersion(g)?`<span class="version-chip">Versão indicada: ${esc(g.ver)}</span>`:''}
+function tile(g){return `<article class="tile"><button class="tile-button" data-open="${g._id}">${coverMarkup(g)}<span class="tile-copy"><span class="tile-title">${esc(g.name)}</span><span class="tile-meta">${shortMeta(g)||'PS4'}</span>${versionBadge(g)}</span></button></article>`}
+function row(g){return `<button class="game-row" data-open="${g._id}">${coverMarkup(g,'thumb')}<span class="row-copy"><span class="row-name">${esc(g.name)}</span><span class="row-meta">${hasVersion(g)?'Versão '+esc(g.ver):'Sem versão indicada'}${g.size?' · '+esc(g.size):''}</span></span><span class="row-arrow">›</span></button>`}
+function sortGames(list){const mode=$('sort').value;return [...list].sort((a,b)=>mode==='za'?b.name.localeCompare(a.name,'pt-BR'):mode==='version'?Number(hasVersion(b))-Number(hasVersion(a))||a.name.localeCompare(b.name,'pt-BR'):a.name.localeCompare(b.name,'pt-BR'))}
+function filtered(){const q=$('search').value.trim().toLocaleLowerCase('pt-BR');let list=games.filter(g=>activeFilter==='version'?hasVersion(g):activeFilter==='no-version'?!hasVersion(g):true);if(q)list=list.filter(g=>g.name.toLocaleLowerCase('pt-BR').includes(q));return sortGames(list)}
+function renderHome(){
+ let featured=FEATURED_NAMES.map(n=>games.find(g=>g.name===n)).filter(Boolean);
+ $('featured').innerHTML=featured.map(tile).join('')||'<div class="empty">Destaques indisponíveis.</div>';
+ const counts={};for(const g of games){g.genre=genreOf(g);counts[g.genre]=(counts[g.genre]||0)+1}
+ $('genres').innerHTML=Object.entries(counts).sort((a,b)=>b[1]-a[1]).map(([name,count])=>`<button class="genre" data-category="${esc(name)}"><i>›</i><b>${esc(name)}</b><span>${count.toLocaleString('pt-BR')} títulos</span></button>`).join('');
+ const list=filtered();const shown=list.slice(0,120);$('all-list').innerHTML=shown.map(row).join('')+(list.length>120?'<div class="empty">Refine a busca para ver mais títulos.</div>':'');$('home-count').textContent=`${list.length.toLocaleString('pt-BR')} resultados`;
 }
-
-function escapeHtml(value) {
-  return String(value ?? '')
-    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+function renderCategory(name){
+ currentCategory=name;
+ $('category-title').textContent=name;
+ $('category-subtitle').textContent='Gênero sugerido pelo título do jogo; use a busca para refinar.';
+ const q=$('search').value.trim().toLocaleLowerCase('pt-BR');
+ let list=games.filter(g=>g.genre===name);
+ if(activeFilter==='version')list=list.filter(hasVersion);
+ if(activeFilter==='no-version')list=list.filter(g=>!hasVersion(g));
+ if(q)list=list.filter(g=>g.name.toLocaleLowerCase('pt-BR').includes(q));
+ list=sortGames(list);
+ const shown=list.slice(0,240);
+ $('category-list').innerHTML=shown.map(row).join('')+(list.length>shown.length?'<div class="empty">Refine pela busca para ver mais.</div>':'')||'<div class="empty">Nenhum jogo encontrado nesta categoria.</div>';
+ setView('category');
 }
+function renderDetail(g){if(!g)return;previousView=currentView==='detail'?previousView:currentView;const links=Array.isArray(g.links)?g.links.filter(validUrl):[];const cover=coverMarkup(g,'detail-cover');$('detail-content').innerHTML=`<section class="detail-hero">${cover}<div class="detail-info"><div class="detail-badges"><span class="detail-badge">${esc(g.genre||genreOf(g))}</span><span class="detail-badge">PS4</span>${hasVersion(g)?`<span class="detail-badge version">Versão indicada</span>`:''}</div><h2>${esc(g.name)}</h2><p>${esc([g.year,g.size].filter(Boolean).join(' · ')||'Informações adicionais indisponíveis')}</p>${hasVersion(g)?`<p>Versão listada: <strong>${esc(g.ver)}</strong></p>`:'<p>Este registro não informa versão específica.</p>'}</div></section><section class="detail-section"><h3>Links disponíveis <span class="detail-badge">${links.length}</span></h3><p class="note">A fonte não classifica cada URL como update, DLC, espelho ou parte. Por isso, os links aparecem numerados sem atribuir um tipo não confirmado.</p><div class="download-list">${links.map((url,i)=>`<div class="download-item"><span class="download-label">Opção ${i+1}${i===0?' · primeiro link listado':''}</span><span class="download-actions"><a class="action open" href="${esc(url)}" target="_blank" rel="noopener noreferrer">Abrir link</a><button class="action torbox" data-torbox="${i}" data-game="${g._id}">Enviar ao Torbox</button></span></div>`).join('')||'<p class="note">Nenhum link listado.</p>'}</div></section>`;setView('detail')}
+function refresh(){renderHome();if(currentView==='category')renderCategory(currentCategory)}
+async function load(){try{const r=await fetch('1fichier_games.json');if(!r.ok)throw Error('HTTP '+r.status);const data=await r.json();games=data.map((g,i)=>({...g,_id:i,genre:genreOf(g)}));$('total-games').textContent=games.length.toLocaleString('pt-BR');$('total-versions').textContent=games.filter(hasVersion).length.toLocaleString('pt-BR');$('home-view').classList.remove('hidden');$('category-view').classList.add('hidden');$('detail-view').classList.add('hidden');renderHome()}catch(e){$('home-view').innerHTML='<div class="empty">Falha ao carregar o catálogo. Atualize a página para tentar novamente.</div>';console.error(e)}}
+async function sendToTorbox(link,button){const old=button.textContent;button.disabled=true;button.textContent='Enviando…';toast('Enviando link ao Torbox…',2200);try{const r=await fetch(PROXY_URL+'/torbox',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url:link})});const d=await r.json();if(!r.ok||!d.success)throw Error(d.error||d.detail||'Falha no envio');toast('Link enviado ao Torbox.');button.textContent='Enviado ✓'}catch(e){toast('Não foi possível enviar: '+e.message,5500);button.textContent=old}finally{button.disabled=false}}
 
-function validHttpUrl(value) {
-  try {
-    const url = new URL(value);
-    return url.protocol === 'https:' || url.protocol === 'http:';
-  } catch { return false; }
-}
-
-function hasVersion(game) { return Boolean(game.ver && game.ver.trim()); }
-
-async function loadCatalog() {
-  try {
-    const response = await fetch('1fichier_games.json');
-    if (!response.ok) throw new Error('HTTP ' + response.status);
-    const data = await response.json();
-    allGames = data.map((game, index) => ({...game, _index: index, _hasVersion: hasVersion(game)}));
-    document.getElementById('total-games').textContent = allGames.length.toLocaleString('pt-BR');
-    document.getElementById('total-versions').textContent = allGames.filter(g => g._hasVersion).length.toLocaleString('pt-BR');
-    renderGames();
-  } catch (error) {
-    gamesEl.innerHTML = '<div class="empty">Não consegui carregar o catálogo. Tente atualizar a página.</div>';
-    document.getElementById('result-count').textContent = 'Falha ao carregar';
-    console.error(error);
-  }
-}
-
-function filteredGames() {
-  const query = document.getElementById('search').value.trim().toLocaleLowerCase('pt-BR');
-  let list = allGames.filter(game => {
-    if (currentFilter === 'version' && !game._hasVersion) return false;
-    if (currentFilter === 'no-version' && game._hasVersion) return false;
-    return !query || game.name.toLocaleLowerCase('pt-BR').includes(query);
-  });
-  const sort = document.getElementById('sort').value;
-  if (sort === 'za') list.sort((a,b) => b.name.localeCompare(a.name, 'pt-BR'));
-  else if (sort === 'updated') list.sort((a,b) => Number(b._hasVersion)-Number(a._hasVersion) || a.name.localeCompare(b.name, 'pt-BR'));
-  else list.sort((a,b) => a.name.localeCompare(b.name, 'pt-BR'));
-  return list;
-}
-
-function renderGames() {
-  const list = filteredGames();
-  const shown = list.slice(0, 120);
-  document.getElementById('result-count').textContent =
-    `Exibindo ${shown.length.toLocaleString('pt-BR')} de ${list.length.toLocaleString('pt-BR')}`;
-  if (!shown.length) {
-    gamesEl.innerHTML = '<div class="empty">Nenhum título encontrado. Tente outra busca ou filtro.</div>';
-    return;
-  }
-  gamesEl.innerHTML = shown.map(game => {
-    const links = Array.isArray(game.links) ? game.links.filter(validHttpUrl) : [];
-    const cover = validHttpUrl(game.cover) || String(game.cover || '').startsWith('covers/')
-      ? game.cover : '';
-    const metadata = [game.year, game.size].filter(Boolean).map(escapeHtml).join(' · ');
-    const badges = game._hasVersion
-      ? `<span class="badge badge-update">Versão ${escapeHtml(game.ver)}</span>`
-      : '<span class="badge badge-base">Jogo</span>';
-    const coverHtml = cover
-      ? `<img loading="lazy" src="${escapeHtml(cover)}" alt="" onerror="this.remove();this.parentElement.textContent='🎮'">`
-      : '🎮';
-    const linkRows = links.map((url, index) => {
-      const isPrimary = index === 0;
-      const label = isPrimary ? 'Link principal' : `Espelho / parte ${index + 1}`;
-      const linkClass = isPrimary ? 'link-btn link-base' : 'link-btn link-mirror';
-      return `<a class="${linkClass}" href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${label}</a>
-        <button class="link-btn link-torbox" type="button" data-action="torbox" data-game="${game._index}" data-link="${index}">Enviar ao Torbox</button>`;
-    }).join('');
-    const updateNote = game._hasVersion
-      ? `<p class="detail-note">O catálogo indica a versão ${escapeHtml(game.ver)}; confirme a compatibilidade antes de usar.</p>`
-      : '<p class="detail-note">Não há versão de update identificada nos metadados deste título.</p>';
-    return `<article class="game" data-card="${game._index}">
-      <button class="game-top" type="button" data-action="expand" aria-expanded="false">
-        <span class="cover">${coverHtml}</span>
-        <span class="game-summary">
-          <span class="game-title">${escapeHtml(game.name)}</span>
-          <span class="badges">${badges}</span>
-          ${metadata ? `<span class="game-meta">${metadata}</span>` : ''}
-          <span class="expand-cue">Ver links e detalhes <span aria-hidden="true">⌄</span></span>
-        </span>
-      </button>
-      <div class="details">
-        ${updateNote}
-        <div class="link-group">
-          <div class="link-group-title"><span class="dot"></span>Jogo base / links disponíveis</div>
-          <div class="links">${linkRows || '<span class="detail-note">Sem links listados.</span>'}</div>
-        </div>
-      </div>
-    </article>`;
-  }).join('') + (list.length > shown.length
-    ? `<div class="empty">Há mais resultados. Refine a busca para encontrá-los.</div>` : '');
-}
-
-function setFilter(filter) {
-  currentFilter = filter;
-  for (const [id, value] of [['tab-games','all'],['tab-updates','version'],['tab-no-updates','no-version']]) {
-    const button = document.getElementById(id);
-    const active = value === filter;
-    button.classList.toggle('active', active);
-    button.setAttribute('aria-selected', String(active));
-  }
-  renderGames();
-}
-
-gamesEl.addEventListener('click', event => {
-  const action = event.target.closest('[data-action]');
-  if (!action) return;
-  if (action.dataset.action === 'expand') {
-    const card = action.closest('.game');
-    const open = card.classList.toggle('expanded');
-    action.setAttribute('aria-expanded', String(open));
-    const cue = action.querySelector('.expand-cue');
-    if (cue) cue.innerHTML = open ? 'Ocultar detalhes <span aria-hidden="true">⌃</span>' : 'Ver links e detalhes <span aria-hidden="true">⌄</span>';
-  }
-  if (action.dataset.action === 'torbox') {
-    const game = allGames.find(item => item._index === Number(action.dataset.game));
-    const link = game && game.links && game.links[Number(action.dataset.link)];
-    if (link && validHttpUrl(link)) sendToTorbox(link, action);
-  }
-});
-
-document.getElementById('search').addEventListener('input', renderGames);
-document.getElementById('clear-search').addEventListener('click', () => {
-  document.getElementById('search').value = '';
-  renderGames();
-  document.getElementById('search').focus();
-});
-document.getElementById('sort').addEventListener('change', renderGames);
-document.getElementById('tab-games').addEventListener('click', () => setFilter('all'));
-document.getElementById('tab-updates').addEventListener('click', () => setFilter('version'));
-document.getElementById('tab-no-updates').addEventListener('click', () => setFilter('no-version'));
-
-async function sendToTorbox(link, button) {
-  const original = button.textContent;
-  button.disabled = true;
-  button.textContent = 'Enviando…';
-  toast('Enviando link ao Torbox…', 2500);
-  try {
-    const response = await fetch(PROXY_URL + '/torbox', {
-      method: 'POST',
-      headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({url: link})
-    });
-    const data = await response.json();
-    if (!response.ok || !data.success) throw new Error(data.error || data.detail || 'Falha no envio');
-    toast('Link enviado ao Torbox.');
-    button.textContent = 'Enviado ✓';
-  } catch (error) {
-    toast('Não foi possível enviar: ' + error.message, 5500);
-    button.textContent = original;
-  } finally {
-    button.disabled = false;
-  }
-}
-
-loadCatalog();
+document.addEventListener('click',e=>{const open=e.target.closest('[data-open]');if(open){renderDetail(games[Number(open.dataset.open)]);return}const cat=e.target.closest('[data-category]');if(cat){renderCategory(cat.dataset.category);return}const nav=e.target.closest('[data-nav]');if(nav){setView('home');return}if(e.target.id==='detail-back'){setView(previousView==='category'?'category':'home');return}const tb=e.target.closest('[data-torbox]');if(tb){const g=games[Number(tb.dataset.game)];const u=g&&g.links&&g.links[Number(tb.dataset.torbox)];if(u&&validUrl(u))sendToTorbox(u,tb)}});
+$('search').addEventListener('input',()=>{if(currentView==='home')renderHome();else if(currentView==='category')renderCategory(currentCategory)});$('clear').addEventListener('click',()=>{$('search').value='';if(currentView==='home')renderHome();else if(currentView==='category')renderCategory(currentCategory);$('search').focus()});$('sort').addEventListener('change',()=>{if(currentView==='home')renderHome();else if(currentView==='category')renderCategory(currentCategory)});document.querySelectorAll('.filter').forEach(b=>b.addEventListener('click',()=>{activeFilter=b.dataset.filter;document.querySelectorAll('.filter').forEach(x=>x.classList.toggle('active',x===b));renderHome()}));
+load();
 </script>
 </body>
 </html>
