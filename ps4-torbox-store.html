@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PS4 Torbox Game Store</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: Arial, sans-serif; background: #0a0a0a; color: #e0e0e0; }
+header { background: #1a1a2e; padding: 15px; text-align: center; position: sticky; top: 0; z-index: 10; }
+header h1 { color: #00d4ff; font-size: 1.4em; }
+#search { width: 85%; max-width: 500px; padding: 10px; margin: 10px auto; display: block; border: none; border-radius: 5px; background: #2a2a3e; color: #fff; font-size: 1em; }
+#stats { color: #888; font-size: 0.85em; margin: 5px 0; }
+#tabs { display: flex; justify-content: center; gap: 10px; margin: 10px; }
+.tab { padding: 8px 20px; background: #2a2a3e; color: #fff; border: none; border-radius: 5px; cursor: pointer; }
+.tab.active { background: #00d4ff; color: #000; }
+#games { padding: 10px; max-width: 1200px; margin: 0 auto; }
+.game { background: #1a1a2e; margin: 8px 0; padding: 12px; border-radius: 8px; border-left: 3px solid #00d4ff; display: flex; gap: 12px; }
+.game-cover { width: 80px; height: 100px; background: #2a2a3e; border-radius: 4px; display: flex; align-items: center; justify-content: center; color: #555; font-size: 2em; flex-shrink: 0; overflow: hidden; }
+.game-cover img { width: 100%; height: 100%; object-fit: cover; }
+.game-info { flex: 1; min-width: 0; }
+.game h3 { color: #fff; font-size: 1em; margin-bottom: 5px; }
+.links { margin-top: 5px; display: flex; flex-wrap: wrap; gap: 5px; }
+.link-btn { display: inline-block; background: #00d4ff; color: #000; padding: 5px 10px; border-radius: 4px; text-decoration: none; font-size: 0.8em; font-weight: bold; cursor: pointer; border: none; }
+.link-btn:hover { background: #00a8cc; }
+.link-btn.torbox { background: #ff6b35; color: #fff; }
+.link-btn.torbox:hover { background: #e55a2b; }
+#loading { text-align: center; padding: 50px; color: #00d4ff; }
+.hidden { display: none; }
+#toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #1a1a2e; color: #fff; padding: 12px 20px; border-radius: 8px; border: 1px solid #00d4ff; display: none; z-index: 50; max-width: 90%; text-align: center; font-size: 0.9em; }
+</style>
+</head>
+<body>
+<header>
+<h1>🎮 PS4 Torbox Game Store</h1>
+<input type="text" id="search" placeholder="Buscar jogo..." oninput="filterGames()">
+<div id="stats">Carregando...</div>
+</header>
+<div id="tabs">
+  <button class="tab active" id="tab-games" onclick="setTab('games')">Jogos</button>
+  <button class="tab" id="tab-updates" onclick="setTab('updates')">Updates/DLCs</button>
+</div>
+<div id="loading">Carregando base de dados...</div>
+<div id="games" class="hidden"></div>
+<div id="toast"></div>
+<script>
+const PROXY_URL = 'https://7795d6c63ec79a.app.lhr.life';
+
+let allGames = [];
+let currentTab = 'games';
+
+function toast(msg, ms) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.style.display = 'block';
+  clearTimeout(el._t);
+  el._t = setTimeout(() => el.style.display = 'none', ms || 4000);
+}
+
+function isUpdate(name) {
+  const lower = name.toLowerCase();
+  return lower.includes('update') || lower.includes('dlc') || lower.includes('patch') ||
+         /v\d+\.\d+/.test(lower) || (lower.includes('edition') && lower.includes('update'));
+}
+
+fetch('1fichier_games.json')
+  .then(r => r.json())
+  .then(data => {
+    allGames = data.map(g => ({...g, isUpdate: isUpdate(g.name)}));
+    document.getElementById('loading').classList.add('hidden');
+    document.getElementById('games').classList.remove('hidden');
+    renderGames();
+  })
+  .catch(e => { document.getElementById('loading').textContent = 'Erro: ' + e.message; });
+
+function getFiltered() {
+  const q = document.getElementById('search').value.toLowerCase();
+  let filtered = allGames.filter(g => currentTab === 'updates' ? g.isUpdate : !g.isUpdate);
+  if (q) filtered = filtered.filter(g => g.name.toLowerCase().includes(q));
+  return filtered;
+}
+
+function renderGames() {
+  const games = getFiltered();
+  const container = document.getElementById('games');
+  let html = '';
+  const limit = Math.min(games.length, 100);
+  for (let i = 0; i < limit; i++) {
+    const g = games[i];
+    const coverName = g.name.replace(/[^\w\-_.]/g, '_').substring(0, 80) + '.jpg';
+    html += '<div class="game">';
+    html += '<div class="game-cover"><img src="covers/' + coverName + '" onerror="this.style.display=\'none\';this.parentNode.textContent=\'🎮\'" alt=""></div>';
+    html += '<div class="game-info">';
+    html += '<h3>' + escapeHtml(g.name) + '</h3>';
+    html += '<div class="links">';
+    g.links.forEach((link, idx) => {
+      html += '<a class="link-btn" href="' + escapeHtml(link) + '" target="_blank" rel="noopener">1fichier #' + (idx+1) + '</a>';
+      html += '<button class="link-btn torbox" onclick="sendToTorbox(\'' + link.replace(/'/g, '') + '\')">Torbox</button>';
+    });
+    html += '</div></div></div>';
+  }
+  if (games.length > limit) {
+    html += '<div style="text-align:center;padding:20px;color:#888;">Mostrando ' + limit + ' de ' + games.length + '. Refine a busca.</div>';
+  }
+  if (games.length === 0) {
+    html = '<div style="text-align:center;padding:50px;color:#888;">Nenhum jogo encontrado.</div>';
+  }
+  container.innerHTML = html;
+  updateStats(games.length);
+}
+
+function filterGames() { renderGames(); }
+
+function setTab(tab) {
+  currentTab = tab;
+  document.getElementById('tab-games').classList.toggle('active', tab === 'games');
+  document.getElementById('tab-updates').classList.toggle('active', tab === 'updates');
+  renderGames();
+}
+
+function updateStats(n) {
+  const total = allGames.filter(g => currentTab === 'updates' ? g.isUpdate : !g.isUpdate).length;
+  document.getElementById('stats').textContent = n + ' de ' + total + ' itens';
+}
+
+function sendToTorbox(link) {
+  toast('Enviando para o Torbox...', 2000);
+  fetch(PROXY_URL + '/torbox', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({url: link})
+  })
+  .then(r => r.json())
+  .then(data => {
+    if (data.success) {
+      const d = data.data || {};
+      toast('✅ Enviado pro Torbox!' + (d.download_id ? ' ID: ' + d.download_id : ''));
+    } else {
+      toast('Erro Torbox: ' + (data.error || data.detail || JSON.stringify(data).slice(0, 120)), 6000);
+    }
+  })
+  .catch(e => toast('Erro no proxy: ' + e.message, 6000));
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+</script>
+</body>
+</html>
