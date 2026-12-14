@@ -38,7 +38,7 @@ header h1 { color: #00d4ff; font-size: 1.4em; }
 </header>
 <div id="tabs">
   <button class="tab active" id="tab-games" onclick="setTab('games')">Jogos</button>
-  <button class="tab" id="tab-updates" onclick="setTab('updates')">Updates/DLCs</button>
+  <button class="tab" id="tab-updates" onclick="setTab('updates')">Com Update</button>
 </div>
 <div id="loading">Carregando base de dados...</div>
 <div id="games" class="hidden"></div>
@@ -57,16 +57,12 @@ function toast(msg, ms) {
   el._t = setTimeout(() => el.style.display = 'none', ms || 4000);
 }
 
-function isUpdate(name) {
-  const lower = name.toLowerCase();
-  return lower.includes('update') || lower.includes('dlc') || lower.includes('patch') ||
-         /v\d+\.\d+/.test(lower) || (lower.includes('edition') && lower.includes('update'));
-}
+function hasUpdate(g) { return !!(g.ver && g.ver.trim()); }
 
 fetch('1fichier_games.json')
   .then(r => r.json())
   .then(data => {
-    allGames = data.map(g => ({...g, isUpdate: isUpdate(g.name)}));
+    allGames = data.map(g => ({...g, isUpdate: hasUpdate(g)}));
     document.getElementById('loading').classList.add('hidden');
     document.getElementById('games').classList.remove('hidden');
     renderGames();
@@ -87,11 +83,12 @@ function renderGames() {
   const limit = Math.min(games.length, 100);
   for (let i = 0; i < limit; i++) {
     const g = games[i];
-    const coverName = g.name.replace(/[^\w\-_.]/g, '_').substring(0, 80) + '.jpg';
     html += '<div class="game">';
-    html += '<div class="game-cover"><img src="covers/' + coverName + '" onerror="this.style.display=\'none\';this.parentNode.textContent=\'🎮\'" alt=""></div>';
+    html += '<div class="game-cover"><img src="' + g.cover + '" onerror="this.style.display=\'none\';this.parentNode.textContent=\'🎮\'" alt=""></div>';
     html += '<div class="game-info">';
     html += '<h3>' + escapeHtml(g.name) + '</h3>';
+    if (g.ver) html += '<div style="font-size:0.8em;color:#00d4ff;margin-bottom:4px;">Update: ' + escapeHtml(g.ver) + '</div>';
+    if (g.year || g.size) html += '<div style="font-size:0.75em;color:#666;margin-bottom:6px;">' + escapeHtml([g.year, g.size].filter(Boolean).join(' · ')) + '</div>';
     html += '<div class="links">';
     g.links.forEach((link, idx) => {
       html += '<a class="link-btn" href="' + escapeHtml(link) + '" target="_blank" rel="noopener">1fichier #' + (idx+1) + '</a>';
