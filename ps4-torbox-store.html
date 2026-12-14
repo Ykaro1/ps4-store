@@ -29,7 +29,7 @@ main{width:min(1320px,100%);margin:auto;padding:20px}.page-title{display:flex;al
     <div class="hero-panel"><h2>Seu próximo jogo começa aqui</h2><p>Veja os destaques, navegue por categorias sugeridas ou pesquise diretamente no catálogo.</p></div>
     <div class="section-head"><h2>Top 10 destaques</h2><p>Seleção editorial; não é ranking por nota.</p></div>
     <div id="featured" class="grid"></div>
-    <div class="section-head"><h2>Explorar por categoria</h2><p>Gêneros sugeridos pelo título do jogo.</p></div>
+    <div class="section-head"><h2>Explorar por categoria</h2><p>18 grupos; alguns jogos aparecem em mais de um.</p></div>
     <div id="genres" class="genre-grid"></div>
     <div class="section-head"><h2>Catálogo completo</h2><p>Abra um item para ver os detalhes e links.</p></div>
     <div class="toolbar"><div class="filters"><button class="filter active" data-filter="all">Todos</button><button class="filter" data-filter="version">Com versão</button><button class="filter" data-filter="no-version">Sem versão</button></div><span class="count" id="home-count"></span></div>
@@ -43,7 +43,7 @@ main{width:min(1320px,100%);margin:auto;padding:20px}.page-title{display:flex;al
     <div class="page-title"><button class="back" id="detail-back">← Voltar</button><span class="subtitle">Detalhes do jogo</span></div>
     <div id="detail-content"></div>
   </section>
-  <div class="small-note">As categorias são sugestões automáticas. Quando o catálogo informa uma versão, ela aparece como metadado; ele não associa cada URL a um update específico.</div>
+  <div class="small-note">As categorias combinam tags do catálogo e sugestões automáticas pelo título. Quando há versão indicada, ela aparece como metadado; o catálogo não associa cada URL individual a um update específico.</div>
 </main>
 <div id="toast" role="status" aria-live="polite"></div>
 <script>
@@ -73,7 +73,13 @@ const $ = id => document.getElementById(id);
 function esc(s){return String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;')}
 function validUrl(s){try{let u=new URL(s);return u.protocol==='https:'||u.protocol==='http:'}catch{return false}}
 function hasVersion(g){return Boolean(g.ver&&g.ver.trim())}
-function genreOf(g){let n=g.name.toLocaleLowerCase('en');for(const [genre,words] of CATEGORY_RULES){if(words.some(w=>n.includes(w)))return genre}return 'Outros'}
+function categoriesOf(g){
+ if(Array.isArray(g.categories)&&g.categories.length)return g.categories;
+ let n=g.name.toLocaleLowerCase('en');
+ for(const [genre,words] of CATEGORY_RULES){if(words.some(w=>n.includes(w)))return [genre]}
+ return ['Outros'];
+}
+function genreOf(g){return categoriesOf(g)[0]}
 function toast(msg,ms=3800){let e=$('toast');e.textContent=msg;e.style.display='block';clearTimeout(e._timer);e._timer=setTimeout(()=>e.style.display='none',ms)}
 function setView(view){currentView=view;['home-view','category-view','detail-view'].forEach(id=>$(id).classList.toggle('hidden',id!==view+'-view'))}
 function coverMarkup(g,cls='poster'){const url=g.cover&&(validUrl(g.cover)||g.cover.startsWith('covers/'))?g.cover:'';return `<span class="${cls}">${url?`<img loading="lazy" src="${esc(url)}" alt="" onerror="this.remove();this.parentElement.textContent='🎮'">`:'🎮'}</span>`}
@@ -86,7 +92,7 @@ function filtered(){const q=$('search').value.trim().toLocaleLowerCase('pt-BR');
 function renderHome(){
  let featured=FEATURED_NAMES.map(n=>games.find(g=>g.name===n)).filter(Boolean);
  $('featured').innerHTML=featured.map(tile).join('')||'<div class="empty">Destaques indisponíveis.</div>';
- const counts={};for(const g of games){g.genre=genreOf(g);counts[g.genre]=(counts[g.genre]||0)+1}
+ const counts={};for(const g of games){g.categories=categoriesOf(g);g.genre=g.categories[0];for(const category of g.categories)counts[category]=(counts[category]||0)+1}
  $('genres').innerHTML=Object.entries(counts).sort((a,b)=>b[1]-a[1]).map(([name,count])=>`<button class="genre" data-category="${esc(name)}"><i>›</i><b>${esc(name)}</b><span>${count.toLocaleString('pt-BR')} títulos</span></button>`).join('');
  const list=filtered();const shown=list.slice(0,120);$('all-list').innerHTML=shown.map(row).join('')+(list.length>120?'<div class="empty">Refine a busca para ver mais títulos.</div>':'');$('home-count').textContent=`${list.length.toLocaleString('pt-BR')} resultados`;
 }
@@ -95,7 +101,7 @@ function renderCategory(name){
  $('category-title').textContent=name;
  $('category-subtitle').textContent='Gênero sugerido pelo título do jogo; use a busca para refinar.';
  const q=$('search').value.trim().toLocaleLowerCase('pt-BR');
- let list=games.filter(g=>g.genre===name);
+ let list=games.filter(g=>categoriesOf(g).includes(name));
  if(activeFilter==='version')list=list.filter(hasVersion);
  if(activeFilter==='no-version')list=list.filter(g=>!hasVersion(g));
  if(q)list=list.filter(g=>g.name.toLocaleLowerCase('pt-BR').includes(q));
@@ -104,9 +110,9 @@ function renderCategory(name){
  $('category-list').innerHTML=shown.map(row).join('')+(list.length>shown.length?'<div class="empty">Refine pela busca para ver mais.</div>':'')||'<div class="empty">Nenhum jogo encontrado nesta categoria.</div>';
  setView('category');
 }
-function renderDetail(g){if(!g)return;previousView=currentView==='detail'?previousView:currentView;const links=Array.isArray(g.links)?g.links.filter(validUrl):[];const cover=coverMarkup(g,'detail-cover');$('detail-content').innerHTML=`<section class="detail-hero">${cover}<div class="detail-info"><div class="detail-badges"><span class="detail-badge">${esc(g.genre||genreOf(g))}</span><span class="detail-badge">PS4</span>${hasVersion(g)?`<span class="detail-badge version">Versão indicada</span>`:''}</div><h2>${esc(g.name)}</h2><p>${esc([g.year,g.size].filter(Boolean).join(' · ')||'Informações adicionais indisponíveis')}</p>${hasVersion(g)?`<p>Versão listada: <strong>${esc(g.ver)}</strong></p>`:'<p>Este registro não informa versão específica.</p>'}</div></section><section class="detail-section"><h3>Links disponíveis <span class="detail-badge">${links.length}</span></h3><p class="note">A fonte não classifica cada URL como update, DLC, espelho ou parte. Por isso, os links aparecem numerados sem atribuir um tipo não confirmado.</p><div class="download-list">${links.map((url,i)=>`<div class="download-item"><span class="download-label">Opção ${i+1}${i===0?' · primeiro link listado':''}</span><span class="download-actions"><a class="action open" href="${esc(url)}" target="_blank" rel="noopener noreferrer">Abrir link</a><button class="action torbox" data-torbox="${i}" data-game="${g._id}">Enviar ao Torbox</button></span></div>`).join('')||'<p class="note">Nenhum link listado.</p>'}</div></section>`;setView('detail')}
+function renderDetail(g){if(!g)return;previousView=currentView==='detail'?previousView:currentView;const links=Array.isArray(g.links)?g.links.filter(validUrl):[];const cover=coverMarkup(g,'detail-cover');const tags=categoriesOf(g).map(c=>`<span class="detail-badge">${esc(c)}</span>`).join('');$('detail-content').innerHTML=`<section class="detail-hero">${cover}<div class="detail-info"><div class="detail-badges">${tags}<span class="detail-badge">PS4</span>${hasVersion(g)?`<span class="detail-badge version">Versão indicada</span>`:''}</div><h2>${esc(g.name)}</h2><p>${esc([g.year,g.size].filter(Boolean).join(' · ')||'Informações adicionais indisponíveis')}</p>${hasVersion(g)?`<p>Versão listada: <strong>${esc(g.ver)}</strong></p>`:'<p>Este registro não informa versão específica.</p>'}</div></section><section class="detail-section"><h3>Links disponíveis <span class="detail-badge">${links.length}</span></h3><p class="note">A fonte não classifica cada URL como update, DLC, espelho ou parte. Por isso, os links aparecem numerados sem atribuir um tipo não confirmado.</p><div class="download-list">${links.map((url,i)=>`<div class="download-item"><span class="download-label">Opção ${i+1}${i===0?' · primeiro link listado':''}</span><span class="download-actions"><a class="action open" href="${esc(url)}" target="_blank" rel="noopener noreferrer">Abrir link</a><button class="action torbox" data-torbox="${i}" data-game="${g._id}">Enviar ao Torbox</button></span></div>`).join('')||'<p class="note">Nenhum link listado.</p>'}</div></section>`;setView('detail')}
 function refresh(){renderHome();if(currentView==='category')renderCategory(currentCategory)}
-async function load(){try{const r=await fetch('1fichier_games.json');if(!r.ok)throw Error('HTTP '+r.status);const data=await r.json();games=data.map((g,i)=>({...g,_id:i,genre:genreOf(g)}));$('total-games').textContent=games.length.toLocaleString('pt-BR');$('total-versions').textContent=games.filter(hasVersion).length.toLocaleString('pt-BR');$('home-view').classList.remove('hidden');$('category-view').classList.add('hidden');$('detail-view').classList.add('hidden');renderHome()}catch(e){$('home-view').innerHTML='<div class="empty">Falha ao carregar o catálogo. Atualize a página para tentar novamente.</div>';console.error(e)}}
+async function load(){try{const r=await fetch('1fichier_games.json');if(!r.ok)throw Error('HTTP '+r.status);const data=await r.json();games=data.map((g,i)=>({...g,_id:i,categories:categoriesOf(g)}));$('total-games').textContent=games.length.toLocaleString('pt-BR');$('total-versions').textContent=games.filter(hasVersion).length.toLocaleString('pt-BR');$('home-view').classList.remove('hidden');$('category-view').classList.add('hidden');$('detail-view').classList.add('hidden');renderHome()}catch(e){$('home-view').innerHTML='<div class="empty">Falha ao carregar o catálogo. Atualize a página para tentar novamente.</div>';console.error(e)}}
 async function sendToTorbox(link,button){const old=button.textContent;button.disabled=true;button.textContent='Enviando…';toast('Enviando link ao Torbox…',2200);try{const r=await fetch(PROXY_URL+'/torbox',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url:link})});const d=await r.json();if(!r.ok||!d.success)throw Error(d.error||d.detail||'Falha no envio');toast('Link enviado ao Torbox.');button.textContent='Enviado ✓'}catch(e){toast('Não foi possível enviar: '+e.message,5500);button.textContent=old}finally{button.disabled=false}}
 
 document.addEventListener('click',e=>{const open=e.target.closest('[data-open]');if(open){renderDetail(games[Number(open.dataset.open)]);return}const cat=e.target.closest('[data-category]');if(cat){renderCategory(cat.dataset.category);return}const nav=e.target.closest('[data-nav]');if(nav){setView('home');return}if(e.target.id==='detail-back'){setView(previousView==='category'?'category':'home');return}const tb=e.target.closest('[data-torbox]');if(tb){const g=games[Number(tb.dataset.game)];const u=g&&g.links&&g.links[Number(tb.dataset.torbox)];if(u&&validUrl(u))sendToTorbox(u,tb)}});
