@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Semáforos de Joinville — contagem verde, amarelo e vermelho</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+body{margin:0;font-family:system-ui,sans-serif;background:#111;color:#eee}
+header{padding:12px 16px;background:#1a1a1a}
+h1{font-size:18px;margin:0 0 6px}
+p{margin:4px 0;font-size:13px;color:#bbb;max-width:900px}
+#contagem{display:flex;gap:18px;font-size:20px;font-weight:700;margin:8px 0}
+.verde{color:#2ecc71}.amarelo{color:#f1c40f}.vermelho{color:#e74c3c}.cinza{color:#999}
+#mapa{height:calc(100vh - 190px)}
+.legenda{font-size:12px;color:#aaa}
+</style>
+</head>
+<body>
+<header>
+<h1>Semáforos de Joinville — contagem ao vivo estimada</h1>
+<div id="contagem">
+<span class="verde">● <span id="n-verde">0</span> verde</span>
+<span class="amarelo">● <span id="n-amarelo">0</span> amarelo</span>
+<span class="vermelho">● <span id="n-vermelho">0</span> vermelho</span>
+<span class="cinza">● <span id="n-fora">0</span> fora da conta</span>
+</div>
+<p>Base do mapa: OpenStreetMap. Cruzamentos: tabela oficial do edital 148/2025 da Prefeitura de Joinville, 190 cruzamentos. Contagem estimada pelo ciclo medido de madrugada na Avenida JK, 48 segundos, com defasagem pela distância a 40 km/h. Adaptativos e botoeira ficam fora da conta. Não é leitura ao vivo de cada semáforo.</p>
+<p class="legenda">Relógio: <span id="relogio"></span> · ciclo de referência 48s · verde 22s, amarelo 4s, vermelho 22s</p>
+</header>
+<div id="mapa"></div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const mapa=L.map('mapa').setView([-26.3036,-48.8466],13);
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap'}).addTo(mapa);
+const JK={lat:-26.30364,lon:-48.84664};
+const CICLO=48,VERDE=22,AMARELO=4;
+function distancia(a,b,c,d){const R=6371000,x=(d-b)*Math.PI/180*Math.cos((a+c)/2*Math.PI/180),y=(c-a)*Math.PI/180;return Math.hypot(x,y)*R}
+let pontos=[];
+fetch('cruzamentos.json').then(r=>r.json()).then(dados=>{
+  dados.forEach(x=>{
+    const fora=x.tipo&&!x.tipo.startsWith('ciclo fixo');
+    const defasagem=distancia(JK.lat,JK.lon,x.lat,x.lon)/(40000/3600);
+    const m=L.circleMarker([x.lat,x.lon],{radius:6,weight:1,color:'#222',fillOpacity:.9}).addTo(mapa);
+    m.bindPopup('<b>'+x.id+'. '+x.cruzamento+'</b><br>'+x.bairro+'<br>'+x.controlador+' · '+x.fases+' fases<br>Tipo: '+(x.tipo||'ciclo fixo presumido'));
+    pontos.push({x,m,fora,defasagem});
+  });
+  atualizar();setInterval(atualizar,1000);
+});
+function atualizar(){
+  const agora=new Date();
+  document.getElementById('relogio').textContent=agora.toLocaleTimeString('pt-BR');
+  const t=agora.getTime()/1000;
+  let v=0,a=0,r=0,f=0;
+  pontos.forEach(p=>{
+    if(p.fora){p.m.setStyle({fillColor:'#888'});f++;return}
+    const fase=((t-p.defasagem)%CICLO+CICLO)%CICLO;
+    if(fase<VERDE){p.m.setStyle({fillColor:'#2ecc71'});v++}
+    else if(fase<VERDE+AMARELO){p.m.setStyle({fillColor:'#f1c40f'});a++}
+    else{p.m.setStyle({fillColor:'#e74c3c'});r++}
+  });
+  document.getElementById('n-verde').textContent=v;
+  document.getElementById('n-amarelo').textContent=a;
+  document.getElementById('n-vermelho').textContent=r;
+  document.getElementById('n-fora').textContent=f;
+}
+</script>
+</body>
+</html>
