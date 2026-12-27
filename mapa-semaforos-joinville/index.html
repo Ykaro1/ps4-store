@@ -14,6 +14,8 @@ p{margin:4px 0;font-size:13px;color:#bbb;max-width:900px}
 .verde{color:#2ecc71}.amarelo{color:#f1c40f}.vermelho{color:#e74c3c}.cinza{color:#999}
 #mapa{height:calc(100vh - 190px)}
 .legenda{font-size:12px;color:#aaa}
+.rotulo{background:#111;color:#fff;border:1px solid #555;border-radius:8px;font-weight:800;font-size:13px;padding:1px 6px;box-shadow:none}
+.rotulo:before{display:none}
 </style>
 </head>
 <body>
@@ -43,7 +45,7 @@ fetch('cruzamentos.json').then(r=>r.json()).then(dados=>{
     const defasagem=distancia(JK.lat,JK.lon,x.lat,x.lon)/(40000/3600);
     const m=L.circleMarker([x.lat,x.lon],{radius:6,weight:1,color:'#222',fillOpacity:.9}).addTo(mapa);
     m.bindPopup('<b>'+x.id+'. '+x.cruzamento+'</b><br>'+x.bairro+'<br>'+x.controlador+' · '+x.fases+' fases<br>Tipo: '+(x.tipo||'ciclo fixo presumido'));
-    pontos.push({x,m,fora,defasagem});
+    m.bindTooltip('',{permanent:true,direction:'top',offset:[0,-8],className:'rotulo'});pontos.push({x,m,fora,defasagem});
   });
   atualizar();setInterval(atualizar,1000);
 });
@@ -53,11 +55,14 @@ function atualizar(){
   const t=agora.getTime()/1000;
   let v=0,a=0,r=0,f=0;
   pontos.forEach(p=>{
-    if(p.fora){p.m.setStyle({fillColor:'#888'});f++;return}
+    if(p.fora){p.m.setStyle({fillColor:'#888'});f++;if(mapa.getZoom()>=15){p.m.setTooltipContent('sem ciclo');if(!p.m.isTooltipOpen())p.m.openTooltip()}else if(p.m.isTooltipOpen())p.m.closeTooltip();return}
     const fase=((t-p.defasagem)%CICLO+CICLO)%CICLO;
-    if(fase<VERDE){p.m.setStyle({fillColor:'#2ecc71'});v++}
-    else if(fase<VERDE+AMARELO){p.m.setStyle({fillColor:'#f1c40f'});a++}
-    else{p.m.setStyle({fillColor:'#e74c3c'});r++}
+    let resta,cor;
+    if(fase<VERDE){p.m.setStyle({fillColor:'#2ecc71'});v++;resta=Math.ceil(VERDE-fase);cor='verde'}
+    else if(fase<VERDE+AMARELO){p.m.setStyle({fillColor:'#f1c40f'});a++;resta=Math.ceil(VERDE+AMARELO-fase);cor='amarelo'}
+    else{p.m.setStyle({fillColor:'#e74c3c'});r++;resta=Math.ceil(CICLO-fase);cor='vermelho'}
+    if(mapa.getZoom()>=15){p.m.setTooltipContent(resta+'s');if(!p.m.isTooltipOpen())p.m.openTooltip()}
+    else if(p.m.isTooltipOpen())p.m.closeTooltip()
   });
   document.getElementById('n-verde').textContent=v;
   document.getElementById('n-amarelo').textContent=a;
