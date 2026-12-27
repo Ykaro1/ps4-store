@@ -33,8 +33,8 @@ p{margin:4px 0;font-size:13px;color:#bbb;max-width:900px}
 <div id="mapa"></div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
-const mapa=L.map('mapa').setView([-26.3036,-48.8466],13);
-L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap'}).addTo(mapa);
+const mapa=L.map('mapa',{maxZoom:19}).setView([-26.3036,-48.8466],13);
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(mapa);
 const JK={lat:-26.30364,lon:-48.84664};
 const CICLO=48,VERDE=22,AMARELO=4;
 function distancia(a,b,c,d){const R=6371000,x=(d-b)*Math.PI/180*Math.cos((a+c)/2*Math.PI/180),y=(c-a)*Math.PI/180;return Math.hypot(x,y)*R}
@@ -55,13 +55,13 @@ function atualizar(){
   document.getElementById('relogio').textContent=agora.toLocaleTimeString('pt-BR');document.getElementById('ciclo').textContent=Math.floor(((t%CICLO)+CICLO)%CICLO);
   let v=0,a=0,r=0,f=0;
   pontos.forEach(p=>{
-    if(p.fora){p.m.setStyle({fillColor:'#888'});f++;if(mapa.getZoom()>=15){p.m.setTooltipContent('sem ciclo');if(!p.m.isTooltipOpen())p.m.openTooltip()}else if(p.m.isTooltipOpen())p.m.closeTooltip();return}
+    if(p.fora){p.m.setStyle({fillColor:'#888'});f++;if(mapa.getZoom()>=14){p.m.setTooltipContent('sem ciclo');if(!p.m.isTooltipOpen())p.m.openTooltip()}else if(p.m.isTooltipOpen())p.m.closeTooltip();return}
     const fase=((t-p.defasagem)%CICLO+CICLO)%CICLO;
     let resta,cor;
     if(fase<VERDE){p.m.setStyle({fillColor:'#2ecc71'});v++;resta=Math.ceil(VERDE-fase);cor='verde'}
     else if(fase<VERDE+AMARELO){p.m.setStyle({fillColor:'#f1c40f'});a++;resta=Math.ceil(VERDE+AMARELO-fase);cor='amarelo'}
     else{p.m.setStyle({fillColor:'#e74c3c'});r++;resta=Math.ceil(CICLO-fase);cor='vermelho'}
-    if(mapa.getZoom()>=15){p.m.setTooltipContent(resta+'s');if(!p.m.isTooltipOpen())p.m.openTooltip()}
+    if(mapa.getZoom()>=14){p.m.setTooltipContent(resta+'s');if(!p.m.isTooltipOpen())p.m.openTooltip()}
     else if(p.m.isTooltipOpen())p.m.closeTooltip()
   });
   document.getElementById('n-verde').textContent=v;
