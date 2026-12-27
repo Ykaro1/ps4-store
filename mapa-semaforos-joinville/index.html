@@ -27,8 +27,8 @@ p{margin:4px 0;font-size:13px;color:#bbb;max-width:900px}
 <span class="vermelho">● <span id="n-vermelho">0</span> vermelho</span>
 <span class="cinza">● <span id="n-fora">0</span> fora da conta</span>
 </div>
-<p>Base do mapa: OpenStreetMap. Cruzamentos: tabela oficial do edital 148/2025 da Prefeitura de Joinville, 190 cruzamentos. Contagem estimada pelo ciclo medido de madrugada na Avenida JK, 48 segundos, com defasagem pela distância a 40 km/h. Adaptativos e botoeira ficam fora da conta. Não é leitura ao vivo de cada semáforo.</p>
-<div style="font-size:28px;font-weight:800;margin:6px 0">Relógio <span id="relogio">--:--:--</span> · ciclo <span id="ciclo">--</span>s</div><p class="legenda">Ciclo de referência 48s · verde 22s, amarelo 4s, vermelho 22s · contagem atualiza a cada segundo</p>
+<p>Base do mapa: OpenStreetMap. Cruzamentos: tabela oficial do edital 148/2025 da Prefeitura de Joinville, 190 cruzamentos. Contagem estimada pelo ciclo medido em vídeo na Avenida JK na manhã de 27/12/2026: 80 segundos, com defasagem pela distância a 40 km/h. De madrugada o ciclo medido foi outro, 46 a 52 segundos; o plano muda por horário e a defasagem entre cruzamentos ainda não foi validada. Adaptativos e botoeira ficam fora da conta. Não é leitura ao vivo de cada semáforo.</p>
+<div style="font-size:28px;font-weight:800;margin:6px 0">Relógio <span id="relogio">--:--:--</span> · ciclo <span id="ciclo">--</span>s</div><p class="legenda">Ciclo de referência da manhã 80s · verde 38s, amarelo 4s, vermelho 38s (estimativa a partir do semáforo de pedestre da JK, 40s verde e 40s vermelho medidos) · contagem atualiza a cada segundo</p>
 </header>
 <div id="mapa"></div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -36,7 +36,7 @@ p{margin:4px 0;font-size:13px;color:#bbb;max-width:900px}
 const mapa=L.map('mapa',{maxZoom:19}).setView([-26.3036,-48.8466],13);
 L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(mapa);
 const JK={lat:-26.30364,lon:-48.84664};
-const CICLO=48,VERDE=22,AMARELO=4;
+const CICLO=80,VERDE=38,AMARELO=4;
 function distancia(a,b,c,d){const R=6371000,x=(d-b)*Math.PI/180*Math.cos((a+c)/2*Math.PI/180),y=(c-a)*Math.PI/180;return Math.hypot(x,y)*R}
 let pontos=[];
 fetch('cruzamentos.json').then(r=>r.json()).then(dados=>{
