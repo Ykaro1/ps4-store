@@ -51,8 +51,8 @@ fetch('cruzamentos.json').then(r=>r.json()).then(dados=>{
 });
 function atualizar(){
   const agora=new Date();
-  document.getElementById('relogio').textContent=agora.toLocaleTimeString('pt-BR');document.getElementById('ciclo').textContent=Math.floor(((t%CICLO)+CICLO)%CICLO);
   const t=agora.getTime()/1000;
+  document.getElementById('relogio').textContent=agora.toLocaleTimeString('pt-BR');document.getElementById('ciclo').textContent=Math.floor(((t%CICLO)+CICLO)%CICLO);
   let v=0,a=0,r=0,f=0;
   pontos.forEach(p=>{
     if(p.fora){p.m.setStyle({fillColor:'#888'});f++;if(mapa.getZoom()>=15){p.m.setTooltipContent('sem ciclo');if(!p.m.isTooltipOpen())p.m.openTooltip()}else if(p.m.isTooltipOpen())p.m.closeTooltip();return}
