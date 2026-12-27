@@ -27,7 +27,7 @@ p{margin:4px 0;font-size:13px;color:#bbb;max-width:900px}
 <span class="vermelho">● <span id="n-vermelho">0</span> vermelho</span>
 <span class="cinza">● <span id="n-fora">0</span> fora da conta</span>
 </div>
-<p>Base do mapa: OpenStreetMap. Cruzamentos: tabela oficial do edital 148/2025 da Prefeitura de Joinville, 190 cruzamentos. Contagem estimada pelo ciclo medido em vídeo na Avenida JK na manhã de 27/12/2026: 80 segundos, com defasagem pela distância a 40 km/h. De madrugada o ciclo medido foi outro, 46 a 52 segundos; o plano muda por horário e a defasagem entre cruzamentos ainda não foi validada. Adaptativos e botoeira ficam fora da conta. Não é leitura ao vivo de cada semáforo.</p>
+<p>Base do mapa: OpenStreetMap. Cruzamentos: tabela oficial do edital 148/2025 da Prefeitura de Joinville, 190 cruzamentos. Contagem estimada pelo ciclo medido em vídeo na Avenida JK na manhã de 27/12/2026: 80 segundos, com defasagem pela distância usando o limite de velocidade de cada via (OpenStreetMap; sem dado, 40 km/h). De madrugada o ciclo medido foi outro, 46 a 52 segundos; o plano muda por horário e a defasagem entre cruzamentos ainda não foi validada. Adaptativos e botoeira ficam fora da conta. Não é leitura ao vivo de cada semáforo.</p>
 <div style="font-size:28px;font-weight:800;margin:6px 0">Relógio <span id="relogio">--:--:--</span> · ciclo <span id="ciclo">--</span>s</div><p class="legenda">Ciclo de referência da manhã 80s · verde 38s, amarelo 4s, vermelho 38s (estimativa a partir do semáforo de pedestre da JK, 40s verde e 40s vermelho medidos) · contagem atualiza a cada segundo</p>
 </header>
 <div id="mapa"></div>
@@ -43,7 +43,7 @@ let pontos=[];
 fetch('cruzamentos.json').then(r=>r.json()).then(dados=>{
   dados.forEach(x=>{
     const fora=x.tipo&&!x.tipo.startsWith('ciclo fixo');
-    const defasagem=distancia(JK.lat,JK.lon,x.lat,x.lon)/(40000/3600);
+    const defasagem=distancia(JK.lat,JK.lon,x.lat,x.lon)/(((x.limite||40)*1000)/3600);
     const m=L.circleMarker([x.lat,x.lon],{radius:6,weight:1,color:'#222',fillOpacity:.9}).addTo(mapa);
     m.bindPopup('<b>'+x.id+'. '+x.cruzamento+'</b><br>'+x.bairro+'<br>'+x.controlador+' · '+x.fases+' fases<br>Tipo: '+(x.tipo||'ciclo fixo presumido'));
     m.bindTooltip('',{permanent:true,direction:'top',offset:[0,-8],className:'rotulo'});pontos.push({x,m,fora,defasagem});
