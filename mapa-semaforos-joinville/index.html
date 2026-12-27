@@ -37,6 +37,7 @@ const mapa=L.map('mapa',{maxZoom:19}).setView([-26.3036,-48.8466],13);
 L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(mapa);
 const JK={lat:-26.30364,lon:-48.84664};
 const CICLO=80,VERDE=38,AMARELO=4;
+const ANCORA=1798375099; // 27/12/2026 09:38:19 America/Sao_Paulo, inicio do verde de veiculo na JK pela medicao em video (pedestre fechou)
 function distancia(a,b,c,d){const R=6371000,x=(d-b)*Math.PI/180*Math.cos((a+c)/2*Math.PI/180),y=(c-a)*Math.PI/180;return Math.hypot(x,y)*R}
 let pontos=[];
 fetch('cruzamentos.json').then(r=>r.json()).then(dados=>{
@@ -52,11 +53,11 @@ fetch('cruzamentos.json').then(r=>r.json()).then(dados=>{
 function atualizar(){
   const agora=new Date();
   const t=agora.getTime()/1000;
-  document.getElementById('relogio').textContent=agora.toLocaleTimeString('pt-BR');document.getElementById('ciclo').textContent=Math.floor(((t%CICLO)+CICLO)%CICLO);
+  document.getElementById('relogio').textContent=agora.toLocaleTimeString('pt-BR');document.getElementById('ciclo').textContent=Math.floor((((t-ANCORA)%CICLO)+CICLO)%CICLO);
   let v=0,a=0,r=0,f=0;
   pontos.forEach(p=>{
     if(p.fora){p.m.setStyle({fillColor:'#888'});f++;if(mapa.getZoom()>=14){p.m.setTooltipContent('sem ciclo');if(!p.m.isTooltipOpen())p.m.openTooltip()}else if(p.m.isTooltipOpen())p.m.closeTooltip();return}
-    const fase=((t-p.defasagem)%CICLO+CICLO)%CICLO;
+    const fase=(((t-ANCORA)-p.defasagem)%CICLO+CICLO)%CICLO;
     let resta,cor;
     if(fase<VERDE){p.m.setStyle({fillColor:'#2ecc71'});v++;resta=Math.ceil(VERDE-fase);cor='verde'}
     else if(fase<VERDE+AMARELO){p.m.setStyle({fillColor:'#f1c40f'});a++;resta=Math.ceil(VERDE+AMARELO-fase);cor='amarelo'}
